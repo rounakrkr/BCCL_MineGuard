@@ -25,6 +25,7 @@ def receive_sensor_data():
                 return jsonify({"status": "ignored", "message": "Hardware is active. Dropping fake data."}), 200
 
         device_id = data.get('device_id')
+        target_mine_id = data.get('mine_id')
         methane = data.get('methane_ppm')
         co = data.get('co_ppm')
         temp = data.get('temperature_c')
@@ -38,14 +39,18 @@ def receive_sensor_data():
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        # Fetch all mines to mirror the data across the dashboard
-        cursor.execute("SELECT id FROM mines")
+        # Target a single mine if mine_id is provided; otherwise mirror across all mines
+        if target_mine_id is not None:
+            cursor.execute("SELECT id FROM mines WHERE id = %s", (target_mine_id,))
+        else:
+            cursor.execute("SELECT id FROM mines")
         mines = cursor.fetchall()
         
         if not mines:
             cursor.close()
             conn.close()
-            return jsonify({"error": "No mines found in database"}), 404
+            msg = f"Mine {target_mine_id} not found" if target_mine_id is not None else "No mines found in database"
+            return jsonify({"error": msg}), 404
             
         # Calculate status once
         status = get_overall_status(methane, co, temp, humidity, smoke, fire)
