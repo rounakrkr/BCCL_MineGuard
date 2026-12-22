@@ -21,38 +21,47 @@ def get_insight():
     try:
         mine_data = request.json
         
+        methane = float(mine_data.get('methane_ppm') or 0)
+        co = float(mine_data.get('co_ppm') or 0)
+        temp = float(mine_data.get('temperature_c') or 0)
+        humidity = float(mine_data.get('humidity_percent') or 0)
+        smoke = float(mine_data.get('smoke_ppm') or 0)
+
+        def label(val, warn, danger):
+            if val >= danger:
+                return "DANGER"
+            if val >= warn:
+                return "WARNING (above safe limit)"
+            return "SAFE"
+
+        ch4_state = label(methane, 3800, 4500)
+        co_state = label(co, 400, 500)
+        temp_state = label(temp, 38, 45)
+        hum_state = label(humidity, 90, 95)
+        smoke_state = label(smoke, 3500, 4200)
+        overall = mine_data.get('status') or "SAFE"
+
         prompt = f"""
         You are a coal mine safety expert AI assistant for BCCL (Bharat Coking Coal Limited), India.
-        
-        Analyze the following real-time sensor data from {mine_data.get('mine_name')} located at {mine_data.get('location')}:
-        
-        - Methane (CH4): {mine_data.get('methane_ppm')} PPM
-        - Carbon Monoxide (CO): {mine_data.get('co_ppm')} PPM
-        - Temperature: {mine_data.get('temperature_c')}°C
-        - Humidity: {mine_data.get('humidity_percent')}%
-        - Overall Status: {mine_data.get('status')}
+
+        Analyze this sensor snapshot from {mine_data.get('mine_name')} ({mine_data.get('location')}):
+        - Methane (CH4): {methane} PPM -> {ch4_state} (safe < 3800, warning >= 3800, danger >= 4500)
+        - Carbon Monoxide (CO): {co} PPM -> {co_state} (safe < 400, warning >= 400, danger >= 500)
+        - Temperature: {temp}°C -> {temp_state} (safe < 38, warning >= 38, danger >= 45)
+        - Humidity: {humidity}% -> {hum_state} (safe < 90, warning >= 90, danger >= 95)
+        - Smoke: {smoke} PPM -> {smoke_state} (safe < 3500, warning >= 3500, danger >= 4200)
+        - Overall Status: {overall}
         - Active Workers Underground: {mine_data.get('active_workers')}
-        
-        Provide a simple safety insight in 3-4 sentences. Include:
-        1. Overall safety assessment
-        2. Simple actionable recommendation
-        
-        CRITICAL CONTEXT ABOUT SENSORS: 
-        The sensors in this deployment are uncalibrated and have high resting ambient readings. 
-        You MUST evaluate safety strictly based on these thresholds:
-        - Methane: SAFE is below 3800 PPM.
-        - Carbon Monoxide: SAFE is below 400 PPM.
-        - Smoke: SAFE is below 3500 PPM.
-        If the current readings are below these thresholds, explicitly state that gas levels are normal and safe, and do not raise any concern about them being high.
-        
-        CRITICAL INSTRUCTION: Write in very simple, plain English that an older government officer in India can easily understand. Avoid heavy technical jargon. Keep the tone respectful and direct. The length should be around 60-80 words. Do not use bullet points.
+
+        Write a simple safety insight in 3-4 sentences (60-80 words, plain English, respectful tone, no bullet points).
+        State the exact Overall Status accurately. Mention specifically which gas(es) are in WARNING or DANGER (if any) and never call a WARNING/DANGER reading safe or below threshold. If all readings are SAFE, state clearly that gas levels are normal and safe. Give one practical recommendation.
         """
         
         chat_completion = client.chat.completions.create(
             messages=[{"role": "user", "content": prompt}],
             model="qwen/qwen3.8-27b",
             max_tokens=250,
-            temperature=0.4
+            temperature=0.1
         )
         
         insight = chat_completion.choices[0].message.content
