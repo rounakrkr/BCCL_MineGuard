@@ -3,7 +3,7 @@ import { HardHat, Bell } from 'lucide-react';
 
 const Navbar = () => {
   return (
-    <nav className="glass-card m-4 px-6 py-4 flex items-center justify-between sticky top-4 z-50">
+    <nav className="glass-card m-2 sm:m-4 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 sticky top-2 sm:top-4 z-50">
       <Link to="/" className="flex items-center gap-3 hover:opacity-90 transition-opacity">
         <div className="w-12 h-12 shrink-0 group">
           <img 

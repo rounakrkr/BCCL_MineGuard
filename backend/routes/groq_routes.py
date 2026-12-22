@@ -50,8 +50,8 @@ def get_insight():
         
         chat_completion = client.chat.completions.create(
             messages=[{"role": "user", "content": prompt}],
-            model="llama-3.1-8b-instant",
-            max_tokens=150,
+            model="qwen/qwen3.8-27b",
+            max_tokens=250,
             temperature=0.4
         )
         

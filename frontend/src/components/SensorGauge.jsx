@@ -28,14 +28,14 @@ const SensorGauge = ({ type, value, unit, status, max }) => {
   };
 
   return (
-    <div className={`glass-panel flex flex-col items-center justify-center p-6 relative overflow-hidden transition-all hover:shadow-lg ${isDanger ? 'border-rose-300/80 bg-rose-50/20' : ''}`}>
+    <div className={`glass-panel flex flex-col items-center justify-center p-4 sm:p-5 relative overflow-hidden min-w-0 transition-all hover:shadow-lg ${isDanger ? 'border-rose-300/80 bg-rose-50/20' : ''}`}>
       <div className={`absolute top-0 left-0 w-full h-1 ${colorClass.split(' ')[0].replace('text-', 'bg-')}`}></div>
       <div className="absolute top-4 left-4">
         {icons[type]}
       </div>
       
       {/* SVG Circular Gauge */}
-      <div className="relative w-28 h-28 flex items-center justify-center mb-5 mt-2">
+      <div className="relative w-24 h-24 xl:w-24 xl:h-24 flex items-center justify-center mb-4 mt-2 shrink-0">
         <svg className="w-full h-full transform -rotate-90 drop-shadow-sm" viewBox="0 0 100 100">
           <circle 
             cx="50" cy="50" r="40" 
@@ -51,8 +51,8 @@ const SensorGauge = ({ type, value, unit, status, max }) => {
           />
         </svg>
         <div className="absolute flex flex-col items-center justify-center">
-          <span className="text-3xl font-bold text-stone-700">{value.toFixed(1)}</span>
-          <span className="text-[10px] text-stone-400 font-bold tracking-wider">{unit}</span>
+          <span className={`${value >= 1000 ? 'text-base' : 'text-lg'} font-bold text-stone-700 leading-none`}>{value.toFixed(1)}</span>
+          <span className="text-[9px] text-stone-400 font-bold tracking-wider mt-0.5">{unit}</span>
         </div>
       </div>
       

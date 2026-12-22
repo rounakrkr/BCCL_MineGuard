@@ -31,13 +31,13 @@ const MineCard = ({ mine }) => {
   return (
     <Link 
       to={`/mine/${mine.id}`}
-      className={`block glass-card p-5 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-orange-200
+      className={`block min-w-0 w-full glass-card p-4 sm:p-5 transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-orange-200
         ${isDanger ? 'border-rose-300 bg-rose-50/30' : 'border-white/70'}
       `}
     >
-      <div className="flex justify-between items-start mb-5">
-        <div>
-          <h3 className="text-xl font-bold text-stone-800 mb-1 group-hover:text-orange-600 transition-colors">{mine.mine_name}</h3>
+      <div className="flex justify-between items-start gap-2 mb-5">
+        <div className="min-w-0">
+          <h3 className="text-lg sm:text-xl font-bold text-stone-800 mb-1 group-hover:text-orange-600 transition-colors break-words">{mine.mine_name}</h3>
           <div className="flex items-center gap-2 text-stone-500 text-xs">
             <span className="px-1.5 py-0.5 bg-stone-100/50 rounded text-stone-600 font-medium">{mine.mine_code}</span>
             <span className="flex items-center gap-1"><MapPin className="w-3 h-3 text-orange-400" /> {mine.location.split(',')[0]}</span>

@@ -32,7 +32,7 @@ const Home = () => {
   const dangerCount = mines.filter(m => m.latest_reading?.status === 'DANGER').length;
 
   return (
-    <div className="max-w-7xl mx-auto px-2">
+    <div className="max-w-7xl mx-auto px-3 sm:px-4">
       <LeadershipBanner />
       
       {/* Header Section */}
